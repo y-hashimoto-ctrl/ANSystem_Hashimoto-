@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: attendance-notice
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/attendance}
+    username: ${DATABASE_USER:attendance}
+    password: ${DATABASE_PASSWORD:attendance}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
+      timeout: 30m
