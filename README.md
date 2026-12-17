@@ -9,7 +9,7 @@
 ```sh
 docker compose up -d db
 cd backend
-mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 ```
 
 別のターミナルでフロントエンドを起動します。
@@ -32,7 +32,7 @@ npm run dev
 
 ## 開発用デモの制約
 
-- デモログインとダミーデータは `dev` プロファイル専用です。デフォルトプロファイルを本番で使わないでください。
+- デモログインとダミーデータは明示的に有効化した `dev` プロファイル専用です。通常起動ではデモログインを有効にしません。
 - 提供DDLでは役職・所属コードの定義と認証方式が未確定です。このMVPはデモアカウント用のロールを別テーブルで持ち、本番認証・正式なロールマッピングは実装していません。
 - `backend/src/main/resources/db/migration` は、提供DDLのPostgreSQL非互換な `WITHOUT OIDS` を含めずに作成したアプリ用スキーマです。既存環境のDDLと統合する場合は、適用前にマイグレーション方針を確認してください。
 - このMVPには利用者管理、パスワード認証、運用監視、バックアップ、監査ログは含みません。

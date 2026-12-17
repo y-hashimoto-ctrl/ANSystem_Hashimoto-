@@ -27,6 +27,12 @@ class ApiSessionInterceptorTest {
     }
 
     @Test
+    void demoLoginIsNotRegisteredOutsideDevProfile() throws Exception {
+        mockMvc.perform(get("/api/auth/demo-users"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void stateChangingApiRequiresCsrfToken() throws Exception {
         MvcResult csrfResult = mockMvc.perform(get("/api/auth/csrf"))
                 .andExpect(status().isOk())
