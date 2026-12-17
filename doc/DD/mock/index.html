@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>勤怠連絡システム（遅刻） - 画面モック</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #d7dee8;
+      --bg: #f4f7fb;
+      --text: #172033;
+      --muted: #67738a;
+      --danger: #c92a2a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans JP", "Yu Gothic", sans-serif; color: var(--text); background: var(--bg); }
+    .header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--border); }
+    .brand { font-size: 20px; font-weight: 700; }
+    .user { color: var(--muted); font-size: 14px; }
+    .shell { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 64px); }
+    .nav { padding: 20px 12px; background: #fff; border-right: 1px solid var(--border); }
+    .nav button { width: 100%; margin: 2px 0; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; text-align: left; color: var(--text); cursor: pointer; }
+    .nav button.active { background: #eaf1ff; color: var(--primary-dark); font-weight: 700; }
+    main { padding: 24px; min-width: 0; }
+    .toolbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    h1 { margin: 0 0 16px; font-size: 24px; }
+    .role-select { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+    select, input, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font: inherit; }
+    .role-select select { width: 210px; }
+    .card { margin-bottom: 16px; padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .metric { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .metric strong { display: block; margin-top: 8px; font-size: 28px; }
+    .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+    .required::after { content: " *"; color: var(--danger); }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .button { width: auto; border: 1px solid var(--primary); border-radius: 6px; padding: 9px 14px; background: #fff; color: var(--primary); font-weight: 700; cursor: pointer; }
+    .button.primary { background: var(--primary); color: #fff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; }
+    .hidden { display: none; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 800px) {
+      .shell { grid-template-columns: 1fr; }
+      .nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .nav button { width: auto; white-space: nowrap; }
+      .cards, .filters, .form-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: span 1; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">勤怠連絡システム（遅刻）</div>
+    <div class="user">山田 太郎（社員番号: 10001）</div>
+  </header>
+  <div class="shell">
+    <nav class="nav" aria-label="メインメニュー">
+      <button class="active" data-page="list">勤怠連絡一覧</button>
+      <button data-page="form">勤怠連絡登録</button>
+    </nav>
+    <main>
+      <div class="toolbar">
+        <h1 id="title">勤怠連絡一覧</h1>
+        <div class="role-select">
+          <label for="role">モック表示ロール</label>
+          <select id="role">
+            <option value="社員">社員</option>
+            <option value="リーダー/チーフ">リーダー/チーフ</option>
+            <option value="マネージャー">マネージャー</option>
+            <option value="本社営業/社長">本社営業/社長</option>
+          </select>
+        </div>
+      </div>
+
+      <section id="listPage">
+        <div class="cards" id="metrics"></div>
+        <div class="card">
+          <div class="filters">
+            <div class="field"><label for="start">開始日</label><input id="start" type="date"></div>
+            <div class="field"><label for="end">終了日</label><input id="end" type="date"></div>
+            <div class="field"><label for="employee">社員</label><input id="employee" type="text" placeholder="社員名または社員番号"></div>
+            <div class="field"><label for="route">路線</label><input id="route" type="text" placeholder="例: 山手線"></div>
+          </div>
+          <div class="actions">
+            <button class="button" id="clear">クリア</button>
+            <button class="button" id="search">検索</button>
+            <button class="button primary" id="export">ファイル出力</button>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>遅刻日</th><th>社員番号</th><th>氏名</th><th>所属</th><th>遅刻理由</th><th>使用路線</th><th>登録日時</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="formPage" class="hidden">
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label>社員番号</label><input value="10001" disabled></div>
+            <div class="field"><label>社員氏名</label><input value="山田 太郎" disabled></div>
+            <div class="field"><label class="required" for="lateDate">遅刻日</label><input id="lateDate" type="date"></div>
+            <div class="field"><label class="required" for="scheduled">出勤予定時刻</label><input id="scheduled" type="time"></div>
+            <div class="field"><label for="actual">実際の出勤時刻</label><input id="actual" type="time"></div>
+            <div class="field"><label class="required" for="reason">遅刻理由区分</label><select id="reason"><option value="">選択してください</option><option>電車遅延</option><option>事故</option><option>病院</option><option>その他</option></select></div>
+            <div class="field"><label for="noticeRoute">使用路線</label><input id="noticeRoute" type="text"></div>
+            <div class="field span-2"><label for="detail">遅刻理由詳細</label><textarea id="detail" rows="4"></textarea></div>
+          </div>
+          <div class="actions"><button class="button" data-page="list">キャンセル</button><button class="button primary" id="save">登録</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const data = [
+      { date: "2026-06-30", id: "10001", name: "山田 太郎", team: "開発1課", reason: "電車遅延", route: "山手線", created: "2026-06-30 08:12" },
+      { date: "2026-06-29", id: "10014", name: "佐藤 花子", team: "開発2課", reason: "事故", route: "中央線", created: "2026-06-29 09:03" },
+      { date: "2026-06-28", id: "10022", name: "鈴木 一郎", team: "営業1課", reason: "電車遅延", route: "京浜東北線", created: "2026-06-28 08:55" },
+      { date: "2026-06-27", id: "10031", name: "田中 美咲", team: "開発1課", reason: "その他", route: "", created: "2026-06-27 08:20" }
+    ];
+    const role = document.getElementById("role");
+    const rows = document.getElementById("rows");
+    const metrics = document.getElementById("metrics");
+    function renderRole() {
+      const selected = role.value;
+      const filtered = selected === "本社営業/社長" ? data :
+        selected === "マネージャー" ? data.filter(r => r.team !== "営業1課") :
+        selected === "リーダー/チーフ" ? data.filter(r => r.team === "開発1課" || r.team === "開発2課") : data.slice(0, 1);
+      rows.innerHTML = filtered.map(r => `<tr><td>${r.date}</td><td>${r.id}</td><td>${r.name}</td><td>${r.team}</td><td>${r.reason}</td><td>${r.route || "-"}</td><td>${r.created}</td></tr>`).join("");
+      metrics.innerHTML = `
+        <div class="metric"><span>参照対象件数</span><strong>${filtered.length}</strong></div>
+        <div class="metric"><span>遅刻件数</span><strong>${filtered.length}</strong></div>
+        <div class="metric"><span>表示範囲</span><strong style="font-size:16px">${selected}</strong></div>`;
+    }
+    function showPage(page) {
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+      document.getElementById("listPage").classList.toggle("hidden", page !== "list");
+      document.getElementById("formPage").classList.toggle("hidden", page !== "form");
+      document.getElementById("title").textContent = page === "list" ? "勤怠連絡一覧" : "勤怠連絡登録";
+    }
+    document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+    role.addEventListener("change", renderRole);
+    document.getElementById("clear").addEventListener("click", () => document.querySelectorAll(".filters input").forEach(i => i.value = ""));
+    document.getElementById("search").addEventListener("click", () => alert("モックでは検索条件を表示項目に反映します。"));
+    document.getElementById("export").addEventListener("click", () => alert("参照範囲内の検索結果をファイル出力します。"));
+    document.getElementById("save").addEventListener("click", () => {
+      if (!document.getElementById("lateDate").value || !document.getElementById("scheduled").value || !document.getElementById("reason").value) {
+        alert("必須項目を入力してください。");
+        return;
+      }
+      alert("勤怠連絡を登録しました。");
+      showPage("list");
+    });
+    renderRole();
+  </script>
+</body>
+</html>
